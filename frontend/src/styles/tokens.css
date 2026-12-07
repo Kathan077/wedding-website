@@ -1,0 +1,45 @@
+:root {
+  /* Heritage Watercolor Palette */
+  --color-cream: #f8f7f2;
+  --color-cream-soft: #fcfbf8;
+  --color-white: #ffffff;
+  --color-royal-blue: #134a87;
+  --color-royal-blue-deep: #0b3363;
+  --color-royal-blue-mid: #1a589c;
+  --color-gold: #b88b4a;
+  --color-gold-light: #dfbe82;
+  --color-gold-dark: #8a642c;
+  --color-gold-text: #a58450;
+  --color-ink: #2c313a;
+  --color-ink-muted: #5f6673;
+  --color-ink-light: #8b929e;
+  --color-border-soft: rgba(184, 139, 74, 0.25);
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', 'Noto Serif Gujarati', Georgia, serif;
+  --font-luxury: 'Bodoni Moda', 'Cormorant Garamond', 'Noto Serif Gujarati', Georgia, serif;
+  --font-display: 'Cinzel', 'Cormorant Garamond', 'Noto Serif Gujarati', serif;
+  --font-sans: 'Montserrat', 'Noto Serif Gujarati', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
+  --font-calligraphy: 'Pinyon Script', 'Great Vibes', cursive;
+
+  /* Fluid Type Scale: scales seamlessly from 240px Nokia to 3840px Projector */
+  --text-eyebrow: clamp(0.54rem, 0.45rem + 0.35vw, 0.85rem);
+  --text-body: clamp(0.82rem, 0.74rem + 0.35vw, 1.125rem);
+  --text-subtitle: clamp(0.88rem, 0.78rem + 0.45vw, 1.3rem);
+  --text-heading: clamp(1.55rem, 1.2rem + 1.8vw, 3.2rem);
+  --text-hero-name: clamp(1.9rem, 1.4rem + 2.8vw, 4.6rem);
+  --text-monogram: clamp(2rem, 1.5rem + 2vw, 3.6rem);
+
+  /* Fluid Spacing */
+  --section-pad-y: clamp(2.25rem, 4vw + 1.25rem, 6rem);
+  --section-pad-x: clamp(0.65rem, 2.5vw + 0.2rem, 3rem);
+  --container-max: min(100%, 1200px);
+
+  /* Shadows & Radii */
+  --shadow-card: 0 14px 38px rgba(12, 34, 68, 0.12);
+  --shadow-card-deep: 0 22px 54px rgba(8, 25, 52, 0.28);
+  --shadow-pill: 0 8px 24px rgba(11, 51, 99, 0.22);
+  --radius-card: clamp(10px, 1vw, 18px);
+  --radius-pill: 9999px;
+}

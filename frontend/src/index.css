@@ -1,0 +1,170 @@
+@import './styles/tokens.css';
+@import './styles/animations.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  background-color: var(--color-cream);
+}
+
+body {
+  font-family: var(--font-serif);
+  color: var(--color-ink);
+  background-color: var(--color-cream);
+  line-height: 1.55;
+  overflow-x: clip;
+  overflow-wrap: break-word;
+  min-width: 240px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Subtle luxury paper grain across the invitation */
+.paper-grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(19, 74, 135, 0.35) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+
+.invitation-shell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  background: var(--color-cream);
+}
+
+.section-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: var(--section-pad-y) var(--section-pad-x);
+  position: relative;
+}
+
+.royal-blue-band {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(39, 108, 185, 0.35), transparent 65%),
+    linear-gradient(180deg, #165091 0%, #11437d 50%, #0d3566 100%);
+  color: var(--color-white);
+}
+
+/* Torn watercolor edge transitions into and out of royal blue bands */
+.wave-edge-top,
+.wave-edge-bottom {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.eyebrow-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.royal-blue-band .eyebrow-label {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.section-title {
+  font-family: var(--font-luxury);
+  font-size: var(--text-heading);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--color-royal-blue);
+  letter-spacing: 0.015em;
+}
+
+.royal-blue-band .section-title {
+  color: var(--color-white);
+}
+
+.section-subtitle {
+  font-family: var(--font-serif);
+  font-size: var(--text-subtitle);
+  font-style: italic;
+  color: var(--color-ink-muted);
+}
+
+.royal-blue-band .section-subtitle {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Responsive desktop-flank vs mobile-bottom modal controls */
+.modal-flank-btn {
+  display: none;
+}
+
+.modal-mobile-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .modal-flank-btn {
+    display: grid;
+    place-items: center;
+  }
+  .modal-mobile-nav {
+    display: none;
+  }
+}
+
+/* Custom thin luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(19, 74, 135, 0.35);
+  border-radius: 999px;
+}
+
+/* Ultra-compact Nokia / small screen safe overrides */
+@media (max-width: 340px) {
+  .eyebrow-label {
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Large Projector / 4K screen atmospheric framing */
+@media (min-width: 1920px) {
+  .section-container {
+    max-width: 1380px;
+  }
+}
