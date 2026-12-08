@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import { weddingConfig } from '../data/weddingData';
 import { eventsData } from '../data/eventsData';
 import { venueData } from '../data/venueData';
@@ -8,7 +7,6 @@ import { MusicToggle } from '../components/MusicToggle';
 import { ScrollProgressBar } from '../components/ScrollChoreography';
 import { GlobalPetalShower } from '../components/GlobalPetalShower';
 import { RoyalSideHeader } from '../components/RoyalSideHeader';
-import { IntroSplash } from '../sections/IntroSplash';
 import { HeroSection } from '../sections/HeroSection';
 import { OurMomentsSection } from '../sections/OurMomentsSection';
 import { InvitationSection } from '../sections/InvitationSection';
@@ -31,9 +29,13 @@ function getInitialSide() {
 }
 
 export function KankotriPage({ initialSide }) {
-  const [showIntro, setShowIntro] = useState(true);
   const [activeSide, setActiveSide] = useState(() => initialSide || getInitialSide());
+  const [isInvitationOpened, setIsInvitationOpened] = useState(false);
   const { isPlaying, play, toggle } = useAudioPlayer(weddingConfig.audio.src);
+
+  const handleOpenKankotri = () => {
+    setIsInvitationOpened(true);
+  };
 
   // Ensure every page refresh starts cleanly at top so all scroll animations play deterministically
   useEffect(() => {
@@ -59,12 +61,6 @@ export function KankotriPage({ initialSide }) {
     }
   };
 
-  const handleBegin = () => {
-    play();
-    setShowIntro(false);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  };
-
   const sideConfig = weddingConfig.sides[activeSide] || weddingConfig.sides.groom;
   const sideEvents = eventsData[activeSide] || eventsData.groom;
   const sideVenue = venueData[activeSide] || venueData.groom;
@@ -72,56 +68,49 @@ export function KankotriPage({ initialSide }) {
   return (
     <div className="invitation-shell">
       <div className="paper-grain-overlay" aria-hidden="true" />
-      {!showIntro && <ScrollProgressBar />}
-      {!showIntro && <GlobalPetalShower />}
-      {!showIntro && (
-        <RoyalSideHeader
-          activeSide={activeSide}
-          onSwitchSide={handleSwitchSide}
-          couple={weddingConfig.couple}
-        />
-      )}
+      <ScrollProgressBar />
+      <GlobalPetalShower />
+      <RoyalSideHeader
+        activeSide={activeSide}
+        onSwitchSide={handleSwitchSide}
+        couple={weddingConfig.couple}
+      />
 
-      <AnimatePresence>
-        {showIntro && (
-          <IntroSplash
-            monogram={weddingConfig.monogram}
-            onBegin={handleBegin}
-          />
-        )}
-      </AnimatePresence>
-
-      <main aria-hidden={showIntro}>
+      <main>
         <HeroSection
-          couple={weddingConfig.couple}
-          sideConfig={sideConfig}
+          onStartMusic={play}
+          onCompleteIntro={handleOpenKankotri}
         />
 
-        <OurMomentsSection />
+        {isInvitationOpened && (
+          <>
+            <OurMomentsSection />
 
-        <InvitationSection
-          couple={weddingConfig.couple}
-          sideConfig={sideConfig}
-          activeSide={activeSide}
-        />
+            <InvitationSection
+              couple={weddingConfig.couple}
+              sideConfig={sideConfig}
+              activeSide={activeSide}
+            />
 
-        <ScratchDateSection sideConfig={sideConfig} venue={sideVenue} />
+            <ScratchDateSection sideConfig={sideConfig} venue={sideVenue} />
 
-        <CountdownSection
-          targetIso={weddingConfig.dates.countdownTargetIso}
-          sideConfig={sideConfig}
-        />
+            <CountdownSection
+              targetIso={weddingConfig.dates.countdownTargetIso}
+              sideConfig={sideConfig}
+            />
 
-        <CelebrationsSection events={sideEvents} sideConfig={sideConfig} />
+            <CelebrationsSection events={sideEvents} sideConfig={sideConfig} />
 
-        <VenueSection venue={sideVenue} />
+            <VenueSection venue={sideVenue} />
 
-        <TwoFamiliesSection />
+            <TwoFamiliesSection />
 
-        <LittleWishesSection />
+            <LittleWishesSection />
+          </>
+        )}
       </main>
 
-      <FooterSection couple={weddingConfig.couple} />
+      {isInvitationOpened && <FooterSection couple={weddingConfig.couple} />}
 
       <MusicToggle isPlaying={isPlaying} onToggle={toggle} />
     </div>
