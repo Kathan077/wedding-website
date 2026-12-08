@@ -40,7 +40,7 @@ export const weddingConfig = {
       primaryOrder: 'groom-first',
       scratchDay: 'શુક્રવાર • Friday',
       scratchDate: '12/02/2027',
-      countdownLabel: '12 February 2027 • સાંજે 6:30 વાગે',
+      countdownLabel: '12 February 2027 • Evening at 6:30 PM',
     },
     bride: {
       id: 'bride',

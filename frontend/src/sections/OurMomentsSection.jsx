@@ -249,6 +249,8 @@ export function OurMomentsSection() {
         overflow: 'hidden',
         paddingBlock: 'var(--section-pad-y)',
         paddingInline: 'clamp(0.75rem, 2.5vw, 2.5rem)',
+        background:
+          'radial-gradient(ellipse 80% 55% at 50% 55%, rgba(226, 194, 136, 0.12) 0%, transparent 72%), var(--color-cream)',
       }}
     >
       <div style={{ position: 'relative', zIndex: 10, maxWidth: '1300px', marginInline: 'auto' }}>

@@ -400,7 +400,7 @@ export function InvitationSection({ couple, sideConfig, activeSide }) {
                   fontSize: 'clamp(0.54rem, 0.5rem + 0.2vw, 0.7rem)',
                 }}
               >
-                SHUBH LAGNA INVITATION · {sideConfig.gujaratiLabel}
+                SHUBH LAGNA INVITATION
               </motion.p>
 
               <motion.div variants={staggerItemVariant} style={{ marginBottom: '0.4rem' }}>
@@ -529,7 +529,7 @@ export function InvitationSection({ couple, sideConfig, activeSide }) {
             <AnimatedGoldDivider />
           </div>
 
-          {/* RIGHT FOLIO: Parents' Blessings & Royal Date Capsule */}
+          {/* RIGHT FOLIO: Parents' Blessings */}
           <motion.div style={{ x: rightFolioX }}>
             <ScrollStagger staggerChildren={0.1}>
               <motion.div variants={staggerItemVariant}>
@@ -571,28 +571,6 @@ export function InvitationSection({ couple, sideConfig, activeSide }) {
                 >
                   and our loving families
                 </p>
-              </motion.div>
-
-              <AnimatedGoldDivider />
-
-              <motion.div variants={staggerItemVariant}>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    padding: '0.5rem 1.45rem',
-                    borderRadius: '9999px',
-                    border: '1px solid rgba(19, 74, 135, 0.28)',
-                    background: 'rgba(19, 74, 135, 0.06)',
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: 'clamp(0.56rem, 0.52rem + 0.2vw, 0.7rem)',
-                    fontWeight: 600,
-                    letterSpacing: '0.22em',
-                    color: 'var(--color-royal-blue)',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {sideConfig.heroDates}
-                </span>
               </motion.div>
             </ScrollStagger>
           </motion.div>

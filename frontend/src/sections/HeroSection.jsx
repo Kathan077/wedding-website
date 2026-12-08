@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ScrollIndicator } from '../components/ScrollIndicator';
+import { FloatingGoldSparkles } from '../components/AmbientParticles';
 import { LUXURY_EASE } from '../styles/motionTokens';
 
 const TOTAL_FRAMES = 176;
 const LOGO_FRAME_INDEX = 114; // frame_115.webp ("आ C" completed royal emblem)
 const FINALE_FRAME_INDEX = TOTAL_FRAMES - 1; // frame_176.webp (Temple + Couple + Calligraphy)
-const PART1_FPS = 11.5; // Slow, smooth ~10s opening sequence (Frame 1 -> Logo)
-const PART2_FPS = 10.5; // Slow, smooth ~5.8s finale sequence (Logo -> Temple Couple)
+const PART1_FPS = 12; // Slow, calm ~9.5s opening sequence (Frame 1 -> Logo)
+const PART2_FPS = 11; // Slow, calm ~5.5s finale sequence (Logo -> Temple Couple)
 
 function getFrameUrl(index) {
   const num = String(index + 1).padStart(3, '0');
@@ -49,17 +50,20 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
   const shouldReduceMotion = useReducedMotion();
   const [stage, setStage] = useState('idle');
 
-  const drawFrame = useCallback((requestedIndex) => {
+  const drawFrame = useCallback((requestedFloat) => {
     const stageEl = stageRef.current;
     const canvas = canvasRef.current;
     if (!stageEl || !canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const resolvedIndex = findNearestDecodedFrame(requestedIndex, loadedRef.current);
-    if (resolvedIndex < 0) return;
+    const baseIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.floor(requestedFloat)));
+    const blendAlpha = Math.max(0, Math.min(1, requestedFloat - baseIndex));
 
-    const img = framesRef.current[resolvedIndex];
+    const resolvedBase = findNearestDecodedFrame(baseIndex, loadedRef.current);
+    if (resolvedBase < 0) return;
+
+    const img = framesRef.current[resolvedBase];
     if (!img || !img.naturalWidth) return;
 
     const viewWidth = stageEl.clientWidth;
@@ -92,7 +96,18 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
     const drawY = topSafe + (availHeight - drawHeight) * 0.5;
 
     ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
     ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
+
+    // Sub-frame crossfade during playback transforms 11-12fps artwork into silky 60fps motion
+    if (blendAlpha > 0.02 && resolvedBase === baseIndex && baseIndex + 1 < TOTAL_FRAMES) {
+      const nextImg = loadedRef.current[baseIndex + 1] ? framesRef.current[baseIndex + 1] : null;
+      if (nextImg && nextImg.naturalWidth) {
+        ctx.globalAlpha = blendAlpha;
+        ctx.drawImage(nextImg, drawX, drawY, drawWidth, drawHeight);
+        ctx.globalAlpha = 1;
+      }
+    }
 
     if (isDesktopWide) {
       ctx.globalCompositeOperation = 'destination-in';
@@ -115,7 +130,7 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
     }
 
     ctx.globalCompositeOperation = 'source-over';
-    drawnFrameRef.current = resolvedIndex;
+    drawnFrameRef.current = resolvedBase;
   }, []);
 
   const scheduleDraw = useCallback(
@@ -258,11 +273,8 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
         // Hold slightly if the next frame hasn't finished decoding yet to keep cadence smooth
         if (nextInt <= currentFrameRef.current || loadedRef.current[nextInt]) {
           floatFrame = Math.min(endFrame, candidate);
-          const resolvedInt = Math.min(endFrame, Math.round(floatFrame));
-          if (resolvedInt !== currentFrameRef.current) {
-            currentFrameRef.current = resolvedInt;
-            drawFrame(resolvedInt);
-          }
+          currentFrameRef.current = Math.min(endFrame, Math.floor(floatFrame));
+          drawFrame(floatFrame);
         }
 
         if (floatFrame < endFrame) {
@@ -324,7 +336,7 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
       style={{
         position: 'relative',
         width: '100%',
-        backgroundColor: '#ede6d8',
+        backgroundColor: 'var(--color-cream)',
       }}
     >
       <style>{`
@@ -343,22 +355,24 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
           position: relative;
           display: inline-flex;
           align-items: center;
-          gap: 0.7rem;
-          padding: 0.82rem 1.85rem;
-          background: linear-gradient(180deg, rgba(252, 247, 238, 0.96) 0%, rgba(239, 226, 203, 0.96) 100%);
-          border: 1px solid rgba(158, 123, 59, 0.85);
-          box-shadow: 0 12px 32px rgba(24, 16, 12, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-          color: #4a1c22;
+          gap: 0.75rem;
+          padding: 0.72rem 2rem;
+          background: radial-gradient(ellipse at center, rgba(252, 249, 242, 0.92) 0%, rgba(250, 245, 234, 0.68) 65%, rgba(250, 245, 234, 0) 100%);
+          border: none;
+          border-top: 1px solid rgba(158, 123, 59, 0.42);
+          border-bottom: 1px solid rgba(158, 123, 59, 0.42);
+          color: #5b4322;
           cursor: pointer;
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+          backdrop-filter: blur(4px);
+          transition: transform 0.28s ease, opacity 0.28s ease, border-color 0.28s ease;
         }
         .hero-tap-button:hover {
-          transform: translateY(-1px);
-          border-color: #7b5922;
-          box-shadow: 0 14px 36px rgba(24, 16, 12, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+          transform: translateY(-1px) scale(1.03);
+          border-top-color: rgba(138, 100, 44, 0.75);
+          border-bottom-color: rgba(138, 100, 44, 0.75);
         }
         .hero-tap-button:active {
-          transform: scale(0.98);
+          transform: scale(0.97);
         }
       `}</style>
 
@@ -368,7 +382,7 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
         onClick={handleStageTap}
         style={{ cursor: isWaitingForTap ? 'pointer' : 'default' }}
       >
-        {/* Ambient painted parchment & powder-sky wash behind centered portrait frames */}
+        {/* Seamless heavenly powder-blue sky blending gently down into #f8f7f2 cream */}
         <div
           aria-hidden="true"
           style={{
@@ -376,22 +390,24 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
             inset: 0,
             pointerEvents: 'none',
             background:
-              'radial-gradient(ellipse 85% 75% at 50% 42%, #f7f1e7 0%, #e4e9ee 48%, #d6e0ea 76%, #e7dccb 100%)',
+              'linear-gradient(180deg, #dbe9f6 0%, #e8f1f9 44%, #f4f1ea 82%, var(--color-cream) 100%)',
           }}
         />
 
-        {/* Subtle warm gold aura flanking centered artwork */}
+        {/* Warm sunlit gold aura behind centered artwork */}
         <div
           aria-hidden="true"
           style={{
             position: 'absolute',
             inset: 0,
             pointerEvents: 'none',
-            opacity: 0.65,
+            opacity: 0.72,
             background:
-              'radial-gradient(circle at 50% 50%, rgba(201, 160, 80, 0.14) 0%, transparent 62%)',
+              'radial-gradient(circle at 50% 46%, rgba(255, 246, 224, 0.85) 0%, rgba(215, 184, 124, 0.16) 46%, transparent 72%)',
           }}
         />
+
+        <FloatingGoldSparkles count={6} />
 
         {/* Sharp frame-by-frame high-DPI storyboard canvas */}
         <canvas
@@ -402,6 +418,22 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
             width: '100%',
             height: '100%',
             display: 'block',
+          }}
+        />
+
+        {/* Soft cream bottom dissolve seam into Our Moments section */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 'clamp(36px, 7vh, 68px)',
+            pointerEvents: 'none',
+            zIndex: 15,
+            background:
+              'linear-gradient(180deg, rgba(248, 247, 242, 0) 0%, rgba(248, 247, 242, 0.78) 65%, var(--color-cream) 100%)',
           }}
         />
 
@@ -434,15 +466,6 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
                 }}
                 className="hero-tap-button"
               >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    inset: '4px',
-                    border: '1px solid rgba(184, 139, 74, 0.48)',
-                    pointerEvents: 'none',
-                  }}
-                />
                 <span
                   aria-hidden="true"
                   style={{
@@ -513,15 +536,6 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
                 <span
                   aria-hidden="true"
                   style={{
-                    position: 'absolute',
-                    inset: '4px',
-                    border: '1px solid rgba(184, 139, 74, 0.48)',
-                    pointerEvents: 'none',
-                  }}
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
                     width: '6px',
                     height: '6px',
                     transform: 'rotate(45deg)',
@@ -580,10 +594,9 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
               <div
                 style={{
                   pointerEvents: 'auto',
-                  padding: '0.35rem 0.9rem',
-                  backgroundColor: 'rgba(251, 247, 240, 0.85)',
-                  backdropFilter: 'blur(6px)',
-                  border: '1px solid rgba(184, 139, 74, 0.38)',
+                  padding: '0.35rem 1.25rem',
+                  background:
+                    'radial-gradient(ellipse at center, rgba(248, 247, 242, 0.9) 0%, rgba(248, 247, 242, 0.55) 65%, transparent 100%)',
                 }}
               >
                 <ScrollIndicator />
