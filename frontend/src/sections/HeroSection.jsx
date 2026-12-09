@@ -4,11 +4,11 @@ import { ScrollIndicator } from '../components/ScrollIndicator';
 import { FloatingGoldSparkles } from '../components/AmbientParticles';
 import { LUXURY_EASE } from '../styles/motionTokens';
 
-const TOTAL_FRAMES = 176;
-const LOGO_FRAME_INDEX = 114; // frame_115.webp ("आ C" completed royal emblem)
-const FINALE_FRAME_INDEX = TOTAL_FRAMES - 1; // frame_176.webp (Temple + Couple + Calligraphy)
-const PART1_FPS = 12; // Slow, calm ~9.5s opening sequence (Frame 1 -> Logo)
-const PART2_FPS = 11; // Slow, calm ~5.5s finale sequence (Logo -> Temple Couple)
+const TOTAL_FRAMES = 209;
+const LOGO_FRAME_INDEX = 173; // frame_174.webp ("आ C" completed mandala emblem)
+const FINALE_FRAME_INDEX = TOTAL_FRAMES - 1; // frame_209.webp ("Aaditya & Chandni" Wedding Invitation finale)
+const PART1_FPS = 24; // Silky calm ~7.2s opening sequence (Frame 1 -> Emblem)
+const PART2_FPS = 18; // Smooth ~1.95s finale bloom (Emblem -> Temple Couple)
 
 function getFrameUrl(index) {
   const num = String(index + 1).padStart(3, '0');
@@ -28,12 +28,12 @@ function findNearestDecodedFrame(targetIndex, loadedFlags) {
 
 /**
  * Two-Tap Animated Hero Storyboard:
- * 1. Opening ('idle'): Displays Frame 1 clearly with "Tap To Begin".
- * 2. Click #1 ('playing-part1'): Starts music and slowly & seamlessly animates Frames 1 -> 115
- *    all the way to the completed "आ C" emblem, then pauses crisply.
- * 3. Logo Stop ('logo-ready'): Shows "Tap To Open Invitation" on the emblem screen.
- * 4. Click #2 ('playing-part2' -> 'finale'): Slowly animates cherry blossoms into the Temple
- *    Groom & Bride finale and opens the full Kankotri below.
+ * 1. Opening ('idle'): Displays Frame 1 clearly with "Tap Anywhere To Begin".
+ * 2. Click #1 ('playing-part1'): Starts music and smoothly animates Frames 1 -> 174
+ *    all the way to the completed "आ C" mandala emblem, then pauses crisply.
+ * 3. Logo Stop ('logo-ready'): Shows "Tap Anywhere To Open Kankotri" on the emblem screen.
+ * 4. Click #2 ('playing-part2' -> 'finale'): Smoothly blooms temple portal into the
+ *    "Aaditya & Chandni" Wedding Invitation finale and opens the full Kankotri below.
  */
 export function HeroSection({ onStartMusic, onCompleteIntro }) {
   const stageRef = useRef(null);
@@ -80,6 +80,8 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, viewWidth, viewHeight);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     const viewRatio = viewWidth / viewHeight;
     const isDesktopWide = viewRatio > 0.72;
@@ -99,7 +101,7 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
     ctx.globalAlpha = 1;
     ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
 
-    // Sub-frame crossfade during playback transforms 11-12fps artwork into silky 60fps motion
+    // Sub-frame crossfade during playback transforms frames into silky 60fps motion
     if (blendAlpha > 0.02 && resolvedBase === baseIndex && baseIndex + 1 < TOTAL_FRAMES) {
       const nextImg = loadedRef.current[baseIndex + 1] ? framesRef.current[baseIndex + 1] : null;
       if (nextImg && nextImg.naturalWidth) {
@@ -149,11 +151,11 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
     [drawFrame],
   );
 
-  // Stream all 176 frames sequentially from index 0 -> 175 so sequential playback never stalls
+  // Stream all frames sequentially from index 0 -> end so playback never stalls
   useEffect(() => {
     let cancelled = false;
     let cursor = 0;
-    const CONCURRENCY = 6;
+    const CONCURRENCY = 8;
 
     const markReady = (index) => {
       if (cancelled) return;
@@ -293,7 +295,7 @@ export function HeroSection({ onStartMusic, onCompleteIntro }) {
     [drawFrame, scheduleDraw, shouldReduceMotion],
   );
 
-  // Tap #1: Begin experience -> start music + slowly animate Frame 1 -> "आ C" logo (frame 115)
+  // Tap #1: Begin experience -> start music + smoothly animate Frame 1 -> "आ C" logo (frame 174)
   const handleTapToBegin = useCallback(() => {
     if (stage !== 'idle') return;
     onStartMusic?.();

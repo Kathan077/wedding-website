@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import { OrnamentalCrest } from './WeddingArtwork';
+import { RealisticTasselCanvas } from './RealisticTasselCanvas';
 import floralCornerImg from '../assets/images/hero/floral-corner.jpg';
 import { LUXURY_EASE } from '../styles/motionTokens';
 
@@ -53,7 +54,7 @@ function GaneshaLineCrest() {
  * Sculpted Continuous Antique-Gold Scroll Rod with rolled parchment sleeve shadow
  * Overlaps scroll top/bottom paper cleanly so the parchment visibly emerges directly from behind the spindle.
  */
-function GoldScrollRod({ isBottom = false, shimmer = false }) {
+function GoldScrollRod({ isBottom = false, shimmer = false, spinPosition }) {
   const idPrefix = isBottom ? 'bot' : 'top';
   return (
     <div
@@ -95,7 +96,7 @@ function GoldScrollRod({ isBottom = false, shimmer = false }) {
       </svg>
 
       {/* Main Seamless Cylindrical Brushed Gold Spindle (covers full tucked scroll width) */}
-      <div
+      <motion.div
         style={{
           flex: 1,
           height: 'clamp(17px, 3.3vw, 22px)',
@@ -103,7 +104,9 @@ function GoldScrollRod({ isBottom = false, shimmer = false }) {
           position: 'relative',
           overflow: 'hidden',
           background:
-            'linear-gradient(180deg, #8B5F1C 0%, #DFB565 18%, #FFF6D6 41%, #D2A149 70%, #784F12 95%, #553508 100%)',
+            'linear-gradient(180deg, #6E4911 0%, #DFB565 16%, #FFF6D6 36%, #D2A149 54%, #6F4910 72%, #F3D999 88%, #784F12 100%)',
+          backgroundSize: '100% 220%',
+          backgroundPosition: spinPosition ?? '0% 0%',
           boxShadow:
             'inset 0 1px 1.5px rgba(255, 253, 240, 0.82), inset 0 -2px 3px rgba(62, 38, 6, 0.45)',
         }}
@@ -123,7 +126,7 @@ function GoldScrollRod({ isBottom = false, shimmer = false }) {
             }}
           />
         )}
-      </div>
+      </motion.div>
 
       {/* Right Turned Brass Finial Knob + Collar */}
       <svg
@@ -150,75 +153,6 @@ function GoldScrollRod({ isBottom = false, shimmer = false }) {
         <circle cx="24" cy="16" r="10.2" fill={`url(#${idPrefix}KnobR)`} />
       </svg>
     </div>
-  );
-}
-
-/**
- * Suspended Crimson Bead & Gold Collar Silk Tassel Hanging Cleanly From Bottom Spindle Center
- */
-function CrimsonScrollTassel({ isDragging, elasticStretch }) {
-  return (
-    <motion.div
-      style={{
-        transformOrigin: 'top center',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        marginTop: '-4px',
-        scaleY: elasticStretch,
-        filter: 'drop-shadow(0 8px 14px rgba(72, 24, 38, 0.22))',
-      }}
-    >
-      <motion.div
-        animate={
-          isDragging
-            ? { rotate: 0, scale: 1.05 }
-            : { rotate: [-2.4, 2.4, -2.4], scale: 1 }
-        }
-        transition={
-          isDragging
-            ? { duration: 0.14 }
-            : { rotate: { duration: 3.1, repeat: Infinity, ease: 'easeInOut' } }
-        }
-        style={{ transformOrigin: 'top center' }}
-      >
-        <svg
-          viewBox="0 0 46 96"
-          style={{ width: 'clamp(30px, 6.5vw, 38px)', height: 'auto', display: 'block' }}
-          aria-hidden="true"
-        >
-          <defs>
-            <radialGradient id="crimsonBeadGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#C4415A" />
-              <stop offset="55%" stopColor="#7C1B2E" />
-              <stop offset="100%" stopColor="#460B17" />
-            </radialGradient>
-            <linearGradient id="tasselCollarGold" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#9C6F29" />
-              <stop offset="50%" stopColor="#F4DC9A" />
-              <stop offset="100%" stopColor="#8F6321" />
-            </linearGradient>
-          </defs>
-
-          <line x1="23" y1="0" x2="23" y2="34" stroke="#7A1D31" strokeWidth="1.9" />
-          <circle cx="23" cy="39.5" r="6" fill="url(#crimsonBeadGrad)" />
-          <rect x="16.5" y="45" width="13" height="5.5" rx="1.6" fill="url(#tasselCollarGold)" />
-
-          {[-7, -3.5, 0, 3.5, 7].map((dx, idx) => (
-            <line
-              key={idx}
-              x1={23 + dx * 0.52}
-              y1="50.5"
-              x2={23 + dx * 1.42}
-              y2="92"
-              stroke="#6C172A"
-              strokeWidth={idx === 2 ? '1.85' : '1.45'}
-              strokeLinecap="round"
-            />
-          ))}
-        </svg>
-      </motion.div>
-    </motion.div>
   );
 }
 
@@ -252,7 +186,8 @@ export function ScratchCard({
   // Seamless tucked overlap: -22px when rolled shut (looks like one bar), -8px tucked behind bottom rod when open
   const bottomRodOverlapY = useTransform(unrollProgress, [0, 0.12], [-22, -8]);
   const hintOpacity = useTransform(unrollProgress, [0, 0.25], [1, 0]);
-  const elasticStretch = useTransform(unrollProgress, [0, 0.35], [1, 1.1]);
+  const pullOffsetX = useMotionValue(0);
+  const spinPosition = useTransform(unrollProgress, [0, 1], ['0% 0%', '0% 180%']);
 
   useEffect(() => {
     const onResize = () => {
@@ -398,13 +333,19 @@ export function ScratchCard({
     setIsRevealed(true);
     triggerBlastExplosion();
 
+    animate(pullOffsetX, 0, {
+      type: 'spring',
+      stiffness: 220,
+      damping: 16,
+    });
+
     animRef.current = animate(unrollProgress, 1, {
       type: 'spring',
       stiffness: 165,
       damping: 18,
       mass: 0.95,
     });
-  }, [isRevealed, triggerBlastExplosion, unrollProgress]);
+  }, [isRevealed, pullOffsetX, triggerBlastExplosion, unrollProgress]);
 
   const handlePointerDown = (e) => {
     if (isRevealed) return;
@@ -435,6 +376,7 @@ export function ScratchCard({
     const pullRatio = Math.max(0, dy) / (scrollMaxHeight * 0.82);
     const nextProgress = Math.min(1, dragStateRef.current.baseProgress + pullRatio);
     unrollProgress.set(nextProgress);
+    pullOffsetX.set(dx * 0.45);
 
     if (nextProgress >= UNLOCK_THRESHOLD) {
       setIsDragging(false);
@@ -454,6 +396,11 @@ export function ScratchCard({
     if (!info || info.maxMoved < 8 || unrollProgress.get() >= UNLOCK_THRESHOLD) {
       completeUnroll();
     } else {
+      animate(pullOffsetX, 0, {
+        type: 'spring',
+        stiffness: 220,
+        damping: 16,
+      });
       animRef.current = animate(unrollProgress, 0, {
         type: 'spring',
         stiffness: 280,
@@ -559,7 +506,7 @@ export function ScratchCard({
         )}
 
         {/* Top Turned Antique-Gold Scroll Rod (sits cleanly OVER paper edge so paper emerges from beneath) */}
-        <GoldScrollRod shimmer={!isRevealed} />
+        <GoldScrollRod shimmer={!isRevealed} spinPosition={spinPosition} />
 
         {/* Parchment Body: tucked strictly INSIDE brass collar shoulders & tucked -8px behind BOTH rods */}
         <motion.div
@@ -804,8 +751,12 @@ export function ScratchCard({
             zIndex: 8,
           }}
         >
-          <GoldScrollRod isBottom shimmer={!isRevealed} />
-          <CrimsonScrollTassel isDragging={isDragging} elasticStretch={elasticStretch} />
+          <GoldScrollRod isBottom shimmer={!isRevealed} spinPosition={spinPosition} />
+          <RealisticTasselCanvas
+            unrollProgress={unrollProgress}
+            pullOffsetX={pullOffsetX}
+            isDragging={isDragging}
+          />
         </motion.div>
 
         {/* Prompt Below Tassel Before Opening */}
